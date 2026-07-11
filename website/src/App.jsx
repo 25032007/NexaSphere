@@ -27,6 +27,7 @@ import MoveToTop from './shared/MoveToTop';
 import Chatbot from './shared/Chatbot';
 import ScrollProgress from './shared/ScrollProgress';
 import SearchBar from './components/SearchBar';
+import CommandPalette from './components/CommandPalette';
 import Terminal from './components/developer/Terminal';
 import BookmarksDrawer from './components/bookmarks/BookmarksDrawer';
 import CinematicOpening from './shared/CinematicOpening';
@@ -209,13 +210,14 @@ function AppShell() {
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [bookmarksOpen, setBookmarksOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
 
-  // Ctrl+K / Cmd+K search trigger
+  // Ctrl+K / Cmd+K opens the Global Command Palette
   useEffect(() => {
     const fn = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
-        setSearchOpen((s) => !s);
+        setCmdOpen((s) => !s);
       }
     };
     window.addEventListener('keydown', fn);
@@ -261,6 +263,8 @@ function AppShell() {
         setBookmarksOpen={setBookmarksOpen}
         isTerminalOpen={isTerminalOpen}
         closeTerminal={closeTerminal}
+        cmdOpen={cmdOpen}
+        setCmdOpen={setCmdOpen}
       />
     </>
   );
@@ -276,6 +280,8 @@ function MainRouter({
   setBookmarksOpen,
   isTerminalOpen,
   closeTerminal,
+  cmdOpen,
+  setCmdOpen,
 }) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -891,8 +897,8 @@ function MainRouter({
         <button
           id="search-fab"
           onClick={() => setSearchOpen(true)}
-          aria-label="Open search"
-          title="Search (Ctrl+K)"
+          aria-label="Open content search"
+          title="Content Search (Ctrl+K for Command Palette)"
           style={{
             position: 'fixed',
             bottom: '80px',
@@ -934,6 +940,9 @@ function MainRouter({
           </svg>
         </button>
       )}
+
+      {/* Global Command Palette — opened via Ctrl+K / Cmd+K */}
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
 
       <SearchBar
         open={searchOpen}
